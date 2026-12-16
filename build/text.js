@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getTextGrid = exports.getTextBox = exports.getVerticalTextLabel = exports.getMarkdownTextLabel = exports.getTextLabel = exports.getTextWidth = void 0;
+exports.loadEmojiImage = exports.getTextGrid = exports.getTextBox = exports.getVerticalTextLabel = exports.getMarkdownTextLabel = exports.getTextLabel = exports.getTextWidth = void 0;
 const canvas_1 = require("canvas");
 const util_1 = require("./util");
 // Dummy canvas to be reused when measuring text width (creating a new one each time may be costly)
@@ -292,4 +292,32 @@ function getTextGrid(cells, options) {
     return (0, util_1.joinCanvasesHorizontal)(columns, { align: 'top', spacing: options?.spacing });
 }
 exports.getTextGrid = getTextGrid;
+async function loadEmojiImage(emoji) {
+    const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+    const segments = segmenter.segment(emoji);
+    for (const segment of segments) {
+        // Convert each code point of the emoji into a raw hex string
+        const codePoints = [...segment.segment].map(s => s.codePointAt(0)?.toString(16));
+        // Unless the zero-width joiner is included (200d), strip out the variant code point (fe0f)
+        // See this thread for context: https://github.com/twitter/twemoji/issues/419
+        const contains200d = codePoints.includes('200d');
+        const identifier = codePoints.filter(cp => contains200d || cp !== 'fe0f').join('-');
+        let image;
+        try {
+            image = await (0, canvas_1.loadImage)(`https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/${identifier}.png`);
+        }
+        catch (err) {
+            try {
+                image = await (0, canvas_1.loadImage)(`https://www.emojiall.com/images/120/apple/ios-17.4/${identifier}.png`);
+            }
+            catch (err2) {
+                image = getTextLabel(`ERROR_EMOJI_${identifier}`);
+            }
+        }
+        return image;
+    }
+    // TODO: Need better solution than this
+    return getTextLabel('ERROR_NO_EMOJI_FOUND');
+}
+exports.loadEmojiImage = loadEmojiImage;
 //# sourceMappingURL=text.js.map

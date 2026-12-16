@@ -66,12 +66,13 @@ export declare function createPieChart(data: {
     title?: string;
 }): Canvas;
 export declare function createWordChart(words: {
-    text: string;
+    text: string | Image | Canvas;
     prevalence: number;
 }[], options?: {
     width?: number;
     height?: number;
     spacing?: number;
+    maxWordHeight?: number;
 }): Canvas;
 export {};
 //# sourceMappingURL=graphs.d.ts.map

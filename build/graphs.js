@@ -421,12 +421,12 @@ function createWordChart(words, options) {
     const WIDTH = options?.width ?? 600;
     const HEIGHT = options?.height ?? 400;
     const SPACING = options?.spacing ?? 1;
+    const MAX_WORD_HEIGHT = options?.maxWordHeight ?? Math.round(HEIGHT / 6);
     if (words.length === 0) {
         throw new Error('Cannot make a word chart with no words');
     }
     const sortedWords = words.sort((x, y) => y.prevalence - x.prevalence);
     const maxPrevalence = Math.max(...words.map(w => w.prevalence));
-    const maxWordHeight = Math.round(HEIGHT / 6);
     ;
     const intersects = (r1, r2) => {
         return r1.x < r2.x + r2.width
@@ -440,17 +440,29 @@ function createWordChart(words, options) {
             && r.y >= 0
             && r.y + r.height <= HEIGHT;
     };
+    const shuffle = (l) => {
+        for (let i = l.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [l[i], l[j]] = [l[j], l[i]];
+        }
+        return l;
+    };
     const canvas = (0, canvas_1.createCanvas)(WIDTH, HEIGHT);
     const c = canvas.getContext('2d');
     ;
+    const X_STEP = 4;
+    const Y_STEP = 4;
     let remainingCoordinates = [];
-    for (let x = 0; x < WIDTH; x++) {
-        for (let y = 0; y < HEIGHT; y++) {
+    for (let x = 0; x < WIDTH; x += X_STEP) {
+        for (let y = 0; y < HEIGHT; y += Y_STEP) {
             remainingCoordinates.push({ x, y });
         }
     }
     // Shuffle remaining coordinates
-    remainingCoordinates.sort((x, y) => Math.random() - Math.random());
+    // remainingCoordinates.sort((x, y) => 0.5 - Math.random());
+    shuffle(remainingCoordinates);
+    // remainingCoordinates.reverse();
+    // remainingCoordinates.reverse();
     // const centerX = Math.round(WIDTH / 2);
     // const centerY = Math.round(HEIGHT / 2);
     // // Sort based on distance from center
@@ -468,9 +480,17 @@ function createWordChart(words, options) {
         while (heightMultiplier > 0.005) {
             // TODO: If the power is 2 or 3, less prevalent words may be too small
             const POWER = 1;
-            const targetHeight = Math.round(maxWordHeight * Math.pow(relative, POWER) * heightMultiplier);
+            const targetHeight = Math.max(1, Math.round(MAX_WORD_HEIGHT * Math.pow(relative, POWER) * heightMultiplier));
+            let image;
+            if (typeof text === 'string') {
+                image = (0, text_1.getTextLabel)(text, { height: targetHeight, style: `rgba(255,255,255,${0.25 + (0.75 * relative)})`, font: `bold ${targetHeight}px sans-serif`, fitDescent: true });
+            }
+            else {
+                // console.log(`targetHeight=${targetHeight}`);
+                image = (0, util_1.resize)(text, { height: targetHeight });
+            }
             // TODO: This will actually result in twice the amount of spacing
-            const label = (0, util_1.withMargin)((0, text_1.getTextLabel)(text, { height: targetHeight, style: `rgba(255,255,255,${0.25 + (0.75 * relative)})`, font: `bold ${targetHeight}px sans-serif`, fitDescent: true }), { top: 1, bottom: 1, left: SPACING, right: SPACING });
+            const label = (0, util_1.withMargin)(image, { top: 1, bottom: 1, left: SPACING, right: SPACING });
             // Get the first coordinate that can fit this label
             const selected = remainingCoordinates.find(c => {
                 const r = {
@@ -513,6 +533,14 @@ function createWordChart(words, options) {
             break;
         }
     }
+    // TODO: Temp logic to see the remaining coordinates
+    // remainingCoordinates.forEach((coords, i) => {
+    //     const { x, y } = coords;
+    //     c.fillStyle = `rgba(0,0,0,${1-(i/remainingCoordinates.length)})`;
+    //     c.fillRect(x, y, 2, 2);
+    // });
+    // const serialized = remainingCoordinates.map(c => JSON.stringify(c));
+    // console.log(serialized.sort());
     return canvas;
 }
 exports.createWordChart = createWordChart;

@@ -2,9 +2,11 @@ import fs from 'fs';
 import { expect } from 'chai';
 import { createBarGraph, createLineGraph, createPieChart, renderCalendar, createWordChart } from '../src/graphs';
 import { crop, joinCanvasesAsEvenGrid, joinCanvasesVertical, withBackground } from '../src/util';
-import { Canvas, loadImage } from 'canvas';
+import { Canvas, Image, loadImage } from 'canvas';
 import { GraphPalette } from '../src/types';
-import { getTextLabel } from '../src/text';
+import { getTextLabel, loadEmojiImage } from '../src/text';
+
+import { ALL_EMOJIS } from './emojis';
 
 describe('Graph Util tests', () => {
     it('generates bar graphs', async () => {
@@ -216,5 +218,21 @@ describe('Graph Util tests', () => {
 
         fs.writeFileSync('/tmp/node-canvas-utils/createWordChart.png', final.toBuffer());
         expect(fs.existsSync('/tmp/node-canvas-utils/createWordChart.png')).is.true;
+    });
+
+    it('can render word charts with images', async () => {
+        const emojiImages: (Canvas | Image)[] = [];
+        for (const emoji of ALL_EMOJIS.slice(0, 30)) {
+            emojiImages.push(await loadEmojiImage(emoji));
+        }
+
+        const words2: { text: Canvas | Image, prevalence: number }[] = emojiImages.map((w, i) => ({ text: w, prevalence: Math.pow(30 - i, 2) }));
+
+        const chart2 = createWordChart(words2, { spacing: 1, width: 400, height: 400, maxWordHeight: 100 });
+
+        const final2 = withBackground(chart2, 'black');
+
+        fs.writeFileSync('/tmp/node-canvas-utils/createWordChart_images.png', final2.toBuffer());
+        expect(fs.existsSync('/tmp/node-canvas-utils/createWordChart_images.png')).is.true;
     });
 })

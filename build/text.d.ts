@@ -92,5 +92,6 @@ export declare function getTextGrid(cells: {
     rowHeight?: number;
     spacing?: number;
 }): Canvas;
+export declare function loadEmojiImage(emoji: string): Promise<Canvas | Image>;
 export {};
 //# sourceMappingURL=text.d.ts.map

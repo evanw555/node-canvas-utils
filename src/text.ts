@@ -311,3 +311,29 @@ export function getTextGrid(cells: { text: string, style?: string, font?: string
     }
     return joinCanvasesHorizontal(columns, { align: 'top', spacing: options?.spacing });
 }
+
+export async function loadEmojiImage(emoji: string): Promise<Canvas | Image> {
+    const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+    const segments = segmenter.segment(emoji);
+    for (const segment of segments) {
+        // Convert each code point of the emoji into a raw hex string
+        const codePoints = [...segment.segment].map(s => s.codePointAt(0)?.toString(16));
+        // Unless the zero-width joiner is included (200d), strip out the variant code point (fe0f)
+        // See this thread for context: https://github.com/twitter/twemoji/issues/419
+        const contains200d = codePoints.includes('200d');
+        const identifier = codePoints.filter(cp => contains200d || cp !== 'fe0f').join('-');
+        let image: Image | Canvas;
+        try {
+            image = await loadImage(`https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/${identifier}.png`);
+        } catch (err) {
+            try {
+                image = await loadImage(`https://www.emojiall.com/images/120/apple/ios-17.4/${identifier}.png`);
+            } catch (err2) {
+                image = getTextLabel(`ERROR_EMOJI_${identifier}`);
+            }
+        }
+        return image;
+    }
+    // TODO: Need better solution than this
+    return getTextLabel('ERROR_NO_EMOJI_FOUND');
+}
