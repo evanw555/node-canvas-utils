@@ -222,11 +222,16 @@ describe('Graph Util tests', () => {
 
     it('can render word charts with images', async () => {
         const emojiImages: (Canvas | Image)[] = [];
-        for (const emoji of ALL_EMOJIS.slice(0, 30)) {
+        for (const emoji of ALL_EMOJIS.slice(0, 3)) {
             emojiImages.push(await loadEmojiImage(emoji));
         }
 
-        const words2: { text: Canvas | Image, prevalence: number }[] = emojiImages.map((w, i) => ({ text: w, prevalence: Math.pow(30 - i, 2) }));
+        const images: (Canvas | Image)[] = [];
+        for (let i = 0; i < 50; i++) {
+            images.push(emojiImages[Math.floor(Math.random() * emojiImages.length)]);
+        }
+
+        const words2: { text: Canvas | Image, prevalence: number }[] = images.map((w, i) => ({ text: w, prevalence: Math.pow(30 - i, 2) }));
 
         const chart2 = createWordChart(words2, { spacing: 1, width: 400, height: 400, maxWordHeight: 100 });
 

@@ -1,6 +1,6 @@
 import fs from 'fs';
 import { getTextBox, getTextLabel } from '../src/text';
-import { applyMask, fillBackground, fillWithMask, fromWebp, getRotated, isWebpBuffer, joinCanvasesAsEvenGrid, joinCanvasesHorizontal, joinCanvasesVertical, loadImage2, rectangle, resize, skew, superimpose, warpAlongX, withBackground, withBorder, withDropShadow, withOutline } from '../src/util';
+import { alpha, applyMask, fillBackground, fillWithMask, fromWebp, getRotated, isWebpBuffer, joinCanvasesAsEvenGrid, joinCanvasesHorizontal, joinCanvasesVertical, loadImage2, rectangle, resize, skew, superimpose, warpAlongX, withBackground, withBorder, withDropShadow, withOutline } from '../src/util';
 import { expect } from 'chai';
 import { Canvas, Image, createCanvas, loadImage } from 'canvas';
 import { readFile } from 'fs/promises';
@@ -288,7 +288,24 @@ describe('General Util tests', () => {
         const final = joinCanvasesAsEvenGrid(rectangles);
 
         fs.writeFileSync('/tmp/node-canvas-utils/rectangle.png', final.toBuffer());
-        expect(fs.existsSync('/tmp/node-canvas-utils/warpAlongX.png')).is.true;
+        expect(fs.existsSync('/tmp/node-canvas-utils/rectangle.png')).is.true;
+    });
+
+    it('can apply alphas', () => {
+        const canvases: Canvas[] = [];
+
+        const testImage = resize(maskAlert, { height: 32 });
+
+        // Test slightly above 1 and below 0 to ensure it clamps
+        for (let a = 1.4; a >= -0.4; a -= 0.1) {
+            const image = superimpose([testImage, getTextLabel(a.toFixed(1), { height: 32 })]);
+            canvases.push(alpha(image, a));
+        }
+
+        const final = withBackground(joinCanvasesAsEvenGrid(canvases), 'black');
+
+        fs.writeFileSync('/tmp/node-canvas-utils/alpha.png', final.toBuffer());
+        expect(fs.existsSync('/tmp/node-canvas-utils/alpha.png')).is.true;
     });
 
     // TODO: This doesn't seem to work

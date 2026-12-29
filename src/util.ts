@@ -802,3 +802,24 @@ export function rectangle(options?: { width?: number, height?: number, fillStyle
 
 //     return canvas;
 // }
+
+/**
+ * Given a source image, returns a new canvas containing the source image drawn at the desired alpha value.
+ * @param image Source image
+ * @param alpha New alpha value
+ * @returns New canvas containing image drawn at the desired alpha value
+ */
+export function alpha(image: Image | Canvas, alpha: number): Canvas {
+    const ALPHA = Math.max(0, Math.min(alpha, 1));
+
+    const canvas = createCanvas(image.width, image.height);
+    const c = canvas.getContext('2d');
+
+    c.globalAlpha = ALPHA;
+    c.drawImage(image, 0, 0);
+
+    // Reset global alpha of resulting context
+    c.globalAlpha = 1;
+
+    return canvas;
+}

@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.rectangle = exports.warpAlongX = exports.skew = exports.loadImage2 = exports.isWebpBuffer = exports.fromWebp = exports.cropToSquare = exports.cropAroundPoints = exports.crop = exports.getRotated = exports.setHue = exports.superimpose = exports.withBorder = exports.withOutline = exports.withDropShadow = exports.fillWithMask = exports.applyMask = exports.toCircle = exports.withBackground = exports.fillBackground = exports.withMargin = exports.joinCanvasesAsEvenGrid = exports.joinCanvasesVertical = exports.joinCanvasesHorizontal = exports.resize = void 0;
+exports.alpha = exports.rectangle = exports.warpAlongX = exports.skew = exports.loadImage2 = exports.isWebpBuffer = exports.fromWebp = exports.cropToSquare = exports.cropAroundPoints = exports.crop = exports.getRotated = exports.setHue = exports.superimpose = exports.withBorder = exports.withOutline = exports.withDropShadow = exports.fillWithMask = exports.applyMask = exports.toCircle = exports.withBackground = exports.fillBackground = exports.withMargin = exports.joinCanvasesAsEvenGrid = exports.joinCanvasesVertical = exports.joinCanvasesHorizontal = exports.resize = void 0;
 const canvas_1 = require("canvas");
 const webp_1 = require("@cwasm/webp");
 const promises_1 = require("fs/promises");
@@ -729,4 +729,21 @@ exports.rectangle = rectangle;
 //     c.restore();
 //     return canvas;
 // }
+/**
+ * Given a source image, returns a new canvas containing the source image drawn at the desired alpha value.
+ * @param image Source image
+ * @param alpha New alpha value
+ * @returns New canvas containing image drawn at the desired alpha value
+ */
+function alpha(image, alpha) {
+    const ALPHA = Math.max(0, Math.min(alpha, 1));
+    const canvas = (0, canvas_1.createCanvas)(image.width, image.height);
+    const c = canvas.getContext('2d');
+    c.globalAlpha = ALPHA;
+    c.drawImage(image, 0, 0);
+    // Reset global alpha of resulting context
+    c.globalAlpha = 1;
+    return canvas;
+}
+exports.alpha = alpha;
 //# sourceMappingURL=util.js.map

@@ -248,4 +248,11 @@ export declare function rectangle(options?: {
     height?: number;
     fillStyle?: string;
 }): Canvas;
+/**
+ * Given a source image, returns a new canvas containing the source image drawn at the desired alpha value.
+ * @param image Source image
+ * @param alpha New alpha value
+ * @returns New canvas containing image drawn at the desired alpha value
+ */
+export declare function alpha(image: Image | Canvas, alpha: number): Canvas;
 //# sourceMappingURL=util.d.ts.map
