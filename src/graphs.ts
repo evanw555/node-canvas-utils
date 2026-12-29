@@ -448,11 +448,12 @@ export function createPieChart(data: { value: number, label: string, style?: str
     ], { align: 'center', spacing: MARGIN }), { expandCanvas: true });
 }
 
-export function createWordChart(words: { text: string | Image | Canvas, prevalence: number }[], options?: { width?: number, height?: number, spacing?: number, maxWordHeight?: number }): Canvas {
+export function createWordChart(words: { text: string | Image | Canvas, prevalence: number }[], options?: { width?: number, height?: number, spacing?: number, maxWordHeight?: number, fontFamily?: string }): Canvas {
     const WIDTH = options?.width ?? 600;
     const HEIGHT = options?.height ?? 400;
     const SPACING = options?.spacing ?? 1;
     const MAX_WORD_HEIGHT = options?.maxWordHeight ?? Math.round(HEIGHT / 6);
+    const FONT_FAMILY = options?.fontFamily ?? 'sans-serif';
 
     if (words.length === 0) {
         throw new Error('Cannot make a word chart with no words');
@@ -537,7 +538,7 @@ export function createWordChart(words: { text: string | Image | Canvas, prevalen
 
             let image;
             if (typeof text === 'string') {
-                image = getTextLabel(text, { height: targetHeight, style: `rgba(255,255,255,${0.25 + (0.75 * relative)})`, font: `bold ${targetHeight}px sans-serif`, fitDescent: true });
+                image = getTextLabel(text, { height: targetHeight, style: `rgba(255,255,255,${0.25 + (0.75 * relative)})`, font: `bold ${targetHeight}px ${FONT_FAMILY}`, fitDescent: true });
             } else {
                 // console.log(`targetHeight=${targetHeight}`);
                 image = resize(text, { height: targetHeight });

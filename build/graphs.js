@@ -422,6 +422,7 @@ function createWordChart(words, options) {
     const HEIGHT = options?.height ?? 400;
     const SPACING = options?.spacing ?? 1;
     const MAX_WORD_HEIGHT = options?.maxWordHeight ?? Math.round(HEIGHT / 6);
+    const FONT_FAMILY = options?.fontFamily ?? 'sans-serif';
     if (words.length === 0) {
         throw new Error('Cannot make a word chart with no words');
     }
@@ -483,7 +484,7 @@ function createWordChart(words, options) {
             const targetHeight = Math.max(1, Math.round(MAX_WORD_HEIGHT * Math.pow(relative, POWER) * heightMultiplier));
             let image;
             if (typeof text === 'string') {
-                image = (0, text_1.getTextLabel)(text, { height: targetHeight, style: `rgba(255,255,255,${0.25 + (0.75 * relative)})`, font: `bold ${targetHeight}px sans-serif`, fitDescent: true });
+                image = (0, text_1.getTextLabel)(text, { height: targetHeight, style: `rgba(255,255,255,${0.25 + (0.75 * relative)})`, font: `bold ${targetHeight}px ${FONT_FAMILY}`, fitDescent: true });
             }
             else {
                 // console.log(`targetHeight=${targetHeight}`);

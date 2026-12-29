@@ -212,7 +212,7 @@ describe('Graph Util tests', () => {
 
         const words: { text: string, prevalence: number }[] = raw.map((w, i) => ({ text: w, prevalence: Math.pow(50 - i, 2) }));
 
-        const chart = createWordChart(words, { spacing: 5 });
+        const chart = createWordChart(words, { spacing: 5, fontFamily: 'serif' });
 
         const final = withBackground(chart, 'black');
 

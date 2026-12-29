@@ -73,6 +73,7 @@ export declare function createWordChart(words: {
     height?: number;
     spacing?: number;
     maxWordHeight?: number;
+    fontFamily?: string;
 }): Canvas;
 export {};
 //# sourceMappingURL=graphs.d.ts.map
