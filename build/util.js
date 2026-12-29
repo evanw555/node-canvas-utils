@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.alpha = exports.rectangle = exports.warpAlongX = exports.skew = exports.loadImage2 = exports.isWebpBuffer = exports.fromWebp = exports.cropToSquare = exports.cropAroundPoints = exports.crop = exports.getRotated = exports.setHue = exports.superimpose = exports.withBorder = exports.withOutline = exports.withDropShadow = exports.fillWithMask = exports.applyMask = exports.toCircle = exports.withBackground = exports.fillBackground = exports.withMargin = exports.joinCanvasesAsEvenGrid = exports.joinCanvasesVertical = exports.joinCanvasesHorizontal = exports.resize = void 0;
+exports.withRoundedCorners = exports.alpha = exports.rectangle = exports.warpAlongX = exports.skew = exports.loadImage2 = exports.isWebpBuffer = exports.fromWebp = exports.cropToSquare = exports.cropAroundPoints = exports.crop = exports.getRotated = exports.setHue = exports.superimpose = exports.withBorder = exports.withOutline = exports.withDropShadow = exports.fillWithMask = exports.applyMask = exports.toCircle = exports.withBackground = exports.fillBackground = exports.withMargin = exports.joinCanvasesAsEvenGrid = exports.joinCanvasesVertical = exports.joinCanvasesHorizontal = exports.resize = void 0;
 const canvas_1 = require("canvas");
 const webp_1 = require("@cwasm/webp");
 const promises_1 = require("fs/promises");
@@ -714,7 +714,16 @@ function rectangle(options) {
     const fillStyle = options?.fillStyle;
     if (fillStyle) {
         c.fillStyle = fillStyle;
-        c.fillRect(0, 0, WIDTH, HEIGHT);
+        if (options?.cornerRadius) {
+            // Clamp between 1 and the smaller of half width or half height
+            const RADIUS = Math.round(Math.max(1, Math.min(options.cornerRadius, WIDTH / 2, HEIGHT / 2)));
+            c.beginPath();
+            c.roundRect(0, 0, WIDTH, HEIGHT, RADIUS);
+            c.fill();
+        }
+        else {
+            c.fillRect(0, 0, WIDTH, HEIGHT);
+        }
     }
     return canvas;
 }
@@ -733,7 +742,7 @@ exports.rectangle = rectangle;
  * Given a source image, returns a new canvas containing the source image drawn at the desired alpha value.
  * @param image Source image
  * @param alpha New alpha value
- * @returns New canvas containing image drawn at the desired alpha value
+ * @returns New canvas containing the image drawn at the desired alpha value
  */
 function alpha(image, alpha) {
     const ALPHA = Math.max(0, Math.min(alpha, 1));
@@ -746,4 +755,19 @@ function alpha(image, alpha) {
     return canvas;
 }
 exports.alpha = alpha;
+/**
+ * Given a source image, returns a new canvas containing the source image with rounded corners.
+ * @param image Source image
+ * @param radius Corner radius (in pixels)
+ * @returns New canvas containing the image with rounded corners
+ */
+function withRoundedCorners(image, radius) {
+    return applyMask(image, rectangle({
+        cornerRadius: radius,
+        width: image.width,
+        height: image.height,
+        fillStyle: 'black'
+    }));
+}
+exports.withRoundedCorners = withRoundedCorners;
 //# sourceMappingURL=util.js.map

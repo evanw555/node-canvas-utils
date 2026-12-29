@@ -772,7 +772,7 @@ export function warpAlongX(image: Image | Canvas, options?: { leftY?: number, le
 //     });
 // }
 
-export function rectangle(options?: { width?: number, height?: number, fillStyle?: string }): Canvas {
+export function rectangle(options?: { cornerRadius?: number, width?: number, height?: number, fillStyle?: string }): Canvas {
     const WIDTH = options?.width ?? 1;
     const HEIGHT = options?.height ?? 1;
 
@@ -782,7 +782,15 @@ export function rectangle(options?: { width?: number, height?: number, fillStyle
     const fillStyle = options?.fillStyle;
     if (fillStyle) {
         c.fillStyle = fillStyle;
-        c.fillRect(0, 0, WIDTH, HEIGHT);
+        if (options?.cornerRadius) {
+            // Clamp between 1 and the smaller of half width or half height
+            const RADIUS = Math.round(Math.max(1, Math.min(options.cornerRadius, WIDTH / 2, HEIGHT / 2)));
+            c.beginPath();
+            c.roundRect(0, 0, WIDTH, HEIGHT, RADIUS);
+            c.fill();
+        } else {
+            c.fillRect(0, 0, WIDTH, HEIGHT);
+        }
     }
 
     return canvas;
@@ -807,7 +815,7 @@ export function rectangle(options?: { width?: number, height?: number, fillStyle
  * Given a source image, returns a new canvas containing the source image drawn at the desired alpha value.
  * @param image Source image
  * @param alpha New alpha value
- * @returns New canvas containing image drawn at the desired alpha value
+ * @returns New canvas containing the image drawn at the desired alpha value
  */
 export function alpha(image: Image | Canvas, alpha: number): Canvas {
     const ALPHA = Math.max(0, Math.min(alpha, 1));
@@ -822,4 +830,19 @@ export function alpha(image: Image | Canvas, alpha: number): Canvas {
     c.globalAlpha = 1;
 
     return canvas;
+}
+
+/**
+ * Given a source image, returns a new canvas containing the source image with rounded corners.
+ * @param image Source image
+ * @param radius Corner radius (in pixels)
+ * @returns New canvas containing the image with rounded corners
+ */
+export function withRoundedCorners(image: Image | Canvas, radius: number): Canvas {
+    return applyMask(image, rectangle({
+        cornerRadius: radius,
+        width: image.width,
+        height: image.height,
+        fillStyle: 'black'
+    }));
 }

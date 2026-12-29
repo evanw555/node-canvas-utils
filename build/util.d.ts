@@ -244,6 +244,7 @@ export declare function warpAlongX(image: Image | Canvas, options?: {
     rightH?: number;
 }): Canvas;
 export declare function rectangle(options?: {
+    cornerRadius?: number;
     width?: number;
     height?: number;
     fillStyle?: string;
@@ -252,7 +253,14 @@ export declare function rectangle(options?: {
  * Given a source image, returns a new canvas containing the source image drawn at the desired alpha value.
  * @param image Source image
  * @param alpha New alpha value
- * @returns New canvas containing image drawn at the desired alpha value
+ * @returns New canvas containing the image drawn at the desired alpha value
  */
 export declare function alpha(image: Image | Canvas, alpha: number): Canvas;
+/**
+ * Given a source image, returns a new canvas containing the source image with rounded corners.
+ * @param image Source image
+ * @param radius Corner radius (in pixels)
+ * @returns New canvas containing the image with rounded corners
+ */
+export declare function withRoundedCorners(image: Image | Canvas, radius: number): Canvas;
 //# sourceMappingURL=util.d.ts.map

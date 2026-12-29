@@ -1,6 +1,6 @@
 import fs from 'fs';
 import { getTextBox, getTextLabel } from '../src/text';
-import { alpha, applyMask, fillBackground, fillWithMask, fromWebp, getRotated, isWebpBuffer, joinCanvasesAsEvenGrid, joinCanvasesHorizontal, joinCanvasesVertical, loadImage2, rectangle, resize, skew, superimpose, warpAlongX, withBackground, withBorder, withDropShadow, withOutline } from '../src/util';
+import { alpha, applyMask, fillBackground, fillWithMask, fromWebp, getRotated, isWebpBuffer, joinCanvasesAsEvenGrid, joinCanvasesHorizontal, joinCanvasesVertical, loadImage2, rectangle, resize, skew, superimpose, warpAlongX, withBackground, withBorder, withDropShadow, withOutline, withRoundedCorners } from '../src/util';
 import { expect } from 'chai';
 import { Canvas, Image, createCanvas, loadImage } from 'canvas';
 import { readFile } from 'fs/promises';
@@ -14,6 +14,7 @@ describe('General Util tests', () => {
     let maskGuy: Image;
     let maskLeaf: Image;
     let maskVial: Image;
+    let poster: Image;
 
     before(async () => {
         maskDice = await loadImage('assets/dice.png');
@@ -21,6 +22,7 @@ describe('General Util tests', () => {
         maskGuy = await loadImage('assets/guy.png');
         maskLeaf = await loadImage('assets/leaf.png');
         maskVial = await loadImage('assets/vial.png');
+        poster = await loadImage('assets/poster.png');
     });
 
     it('can join canvases horizontally', () => {
@@ -306,6 +308,22 @@ describe('General Util tests', () => {
 
         fs.writeFileSync('/tmp/node-canvas-utils/alpha.png', final.toBuffer());
         expect(fs.existsSync('/tmp/node-canvas-utils/alpha.png')).is.true;
+    });
+
+    it('can round corners', () => {
+        const canvases: Canvas[] = [];
+
+        // Test radii larger than half the width to ensure nothing happens
+        for (let a = 0.6; a >= 0; a -= 0.05) {
+            const radius = Math.round(poster.width * a);
+            const image = superimpose([withRoundedCorners(poster, radius), getTextLabel(a.toFixed(2), { height: poster.height / 4 })]);
+            canvases.push(withBorder(image, { thickness: 2, style: 'red' }));
+        }
+
+        const final = withBackground(joinCanvasesAsEvenGrid(canvases), 'black');
+
+        fs.writeFileSync('/tmp/node-canvas-utils/withRoundedCorners.png', final.toBuffer());
+        expect(fs.existsSync('/tmp/node-canvas-utils/withRoundedCorners.png')).is.true;
     });
 
     // TODO: This doesn't seem to work
